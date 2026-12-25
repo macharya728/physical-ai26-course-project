@@ -1,35 +1,47 @@
 # Data verification: cup stacking
 
+This folder holds the data verification of the five `Remy0903/franka_cup_stacking_v2_*` datasets and Section 4 of the report.
+
 | Path | Content |
 |---|---|
-| `section4_data_quality.md` | Section 4 of the report |
-| `message_to_teammates.md` | What to collect next, and notes for training and rollout |
-| `../../my_specs/cup_stacking/` | The three filled specs, with reasons for the values |
-| `results/<dataset>/` | `verify.txt` (report), `findings/`, `figures/`, and query results as CSV |
-| `tables/`, `figures/` | Cross-dataset tables and figures |
+| `section4_data_quality.md` | Section 4, ready for the group report |
+| `../../my_specs/cup_stacking/*.ttl` | The three filled specs, with reasons for the values |
+| `results/<dataset>/` | Evidence per dataset: `verify.txt`, `findings/`, `figures/`, query results as CSV |
+| `tables/` | Cross-dataset tables behind every number in Section 4 |
+| `figures/` | `fig1` and `fig3` are used in Section 4; `fig2` (start conditions as scatter plots) is spare |
+| `video_check/` | Last frame of all 250 episodes, and frame sequences of episodes 0 and 24 |
+| `course_code_issues.md` | Problems found in the course code |
+| `message_to_teammates.md` | Detailed recording request (not sent) |
 
 ## Reproduce
 
-From the repository root:
+You need [uv](https://docs.astral.sh/uv/) and an internet connection; no GPU, Isaac Sim or ffmpeg. Run from the repository root:
 
 ```bash
-uv sync --frozen --package data-verification   # verification only; "make install-gen" (full environment) also works
-reports/data_quality/download.sh               # meta/ and data/ only, pinned revisions, no videos
-reports/data_quality/run_verification.sh       # ingest, verify, query
-uv run --no-sync python reports/data_quality/analyze.py
+uv sync --frozen --package data-verification   # installs the verification tool only
+reports/data_quality/download.sh               # tables and metadata at pinned revisions, no videos
+reports/data_quality/run_verification.sh       # ingest, verify, query (about 20 s)
+uv run --no-sync python reports/data_quality/analyze.py        # tables, fig1, fig2 (about 40 s)
+uv run --no-sync --with pillow python reports/data_quality/check_report.py   # checks specs, numbers and links
 ```
 
-`verify exit code 1` means that at least one spec is not met. This is expected for all five datasets.
+`verify exit code 1` means that a spec is not met. This is expected for all five datasets. Keep `--no-sync`: plain `uv run` installs the full training environment.
 
-## Compare a rollout
+Camera frames are read directly from Hugging Face, without downloading whole videos:
+
+```bash
+V="uv run --no-sync --with av,pillow python reports/data_quality/inspect_videos.py"
+$V figure                  # figures/fig3_camera_frames.jpg
+$V pixels                  # tables/camera_images.csv
+$V finals combined front   # last frame of all 50 episodes
+$V strip combined 0 24     # frame sequences of single episodes
+```
+
+## Compare rollouts, when logs are available
 
 ```bash
 reports/data_quality/compare_rollout.sh <dataset the policy was trained on> outputs/rollout/<timestamp>.jsonl
+uv run --no-sync python reports/data_quality/summarize_rollouts.py
 ```
 
-This writes `results/<dataset>/rollout/<timestamp>/`. Take the numbers for section 4.6 from the `COMBINED` block at the end of `compare.txt`. Running `run_verification.sh` again removes comparisons from the store, but not from `results/`.
-
-## Known issues in the course code (not changed)
-
-- `store.py verify --json` crashes with `Decimal is not JSON serializable` when the lighting spec is included. The scripts use SPARQL queries instead.
-- `tests/test_rollout_comparison.py::test_rollout_writes_log_after_each_reset` fails: it looks for a line that `scripts/rollout.py` no longer contains. The other 123 verification tests pass.
+The first command saves the official comparison in `results/<dataset>/rollout/<timestamp>/`. The second writes `tables/rollout_summary.csv`: success inside and outside coverage per axis, with 95 % intervals. It warns when logs used different evaluation files or seeds. Both were tested with a synthetic log, which is not stored here.

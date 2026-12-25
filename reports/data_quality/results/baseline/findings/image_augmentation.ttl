@@ -24,7 +24,7 @@
     cp:ofSpec <http://taica.course/cp/data/franka_cup_stacking_v2_baseline/spec/image_augmentation> ;
     cp:onDataset <http://taica.course/cp/data/franka_cup_stacking_v2_baseline> ;
     cp:passed false ;
-    cp:verifiedAt "2026-12-25T14:52:50+00:00"^^xsd:dateTime .
+    cp:verifiedAt "2026-12-25T15:53:09+00:00"^^xsd:dateTime .
 
 <http://taica.course/cp/data/franka_cup_stacking_v2_baseline/spec/image_augmentation/rect_light_requirement/cell/0> a cp:LightingCell ;
     cp:cellColorTemperatureMax 4166.666667 ;

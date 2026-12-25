@@ -8,6 +8,7 @@ files and must agree. Everything else (sensitivity, sampling estimates, duplicat
 """
 import csv
 import itertools
+import hashlib
 import json
 from pathlib import Path
 
@@ -162,6 +163,43 @@ for a, b in itertools.combinations(NAMES, 2):
     rows.append([a, b, *("same" if same(k) else "differs" for k in ("motion", "blue_cup", "pink_cup", "rect_light", "color"))])
 write("dataset_overlap", ["a", "b", "actions+states", "blue start", "pink start", "lighting", "wording"], rows)
 
+def fingerprints(name):
+    """One hash per episode over all actions and joint states."""
+    root = ROOT / f"datasets/Remy0903/franka_cup_stacking_v2_{name}"
+    ep = np.concatenate([pq.read_table(p, columns=["episode_index"]).column(0).to_numpy() for p in sorted(root.glob("data/**/*.parquet"))])
+    return [hashlib.sha256(D[name]["motion"][ep == e].astype("<f4").tobytes()).hexdigest() for e in np.unique(ep)]
+
+
+FP = {n: fingerprints(n) for n in NAMES}
+write("trajectory_groups", ["pool", "episodes", "distinct trajectories"],
+      [[" + ".join(p), sum(len(FP[n]) for n in p), len({h for n in p for h in FP[n]})] for p in (NAMES[:1], ["baseline", "lighting", "language"], ["position", "combined"], NAMES)])
+
+rows, deficit = [], []
+for n in NAMES:
+    need = {}
+    for key in BOX:
+        lo, hi = np.array(BOX[key]).T
+        s = (hi - lo) / K
+        need[key] = int(np.maximum(0, MIN_CELL - G[n][key]).sum())
+        for j, i in itertools.product(range(K), range(K)):
+            if G[n][key][j, i] < MIN_CELL:
+                q = "{:.0f}" if key == "rect_light" else "{:.3f}"
+                rows.append([n, key, i, j, *(q.format(v) for v in (lo[0] + i * s[0], lo[0] + (i + 1) * s[0], lo[1] + j * s[1], lo[1] + (j + 1) * s[1])), G[n][key][j, i], MIN_CELL - G[n][key][j, i]])
+    need["wording"] = sum(max(0, MIN_REF - REF[n][p]) for p in ("blue cup", "blue object"))
+    deficit.append([n, *need.values(), max(need.values())])
+write("missing_cells", ["dataset", "factor", "i", "j", "x/intensity from", "x/intensity to", "y/kelvin from", "y/kelvin to", "episodes", "additional needed"], rows)
+write("additional_episodes", ["dataset", "blue_cup", "pink_cup", "lighting", "wording", "lower bound (one episode can serve every factor)"], deficit)
+
+T = 20_000  # how often would 50 random episodes meet the pose spec? (evaluation sampling, no settling)
+s = sample_eval(T * 50)
+hits = {}
+for key in ("blue_cup", "pink_cup", "rect_light"):
+    ij = cells(s[key], BOX[key], K)
+    flat = np.repeat(np.arange(T), 50) * K * K + ij[:, 1] * K + ij[:, 0]
+    hits[key] = np.bincount(flat, minlength=T * K * K).reshape(T, -1).min(1) >= MIN_CELL
+write("random_sampling_chance", ["requirement", "chance that 50 random episodes meet it (%)"],
+      [*([k, f"{100 * v.mean():.0f}"] for k, v in hits.items()), ["both cups", f"{100 * (hits['blue_cup'] & hits['pink_cup']).mean():.0f}"], ["all three", f"{100 * np.logical_and.reduce(list(hits.values())).mean():.0f}"]])
+
 rows = []
 for key in BOX:
     lo, hi = np.array(BOX[key]).T
@@ -169,7 +207,7 @@ for key in BOX:
         c, s = G["combined"][key][j, i], (hi - lo) / K
         if c < 5:
             rows.append([key, i, j, *(f"{v:.4g}" if key == "rect_light" else f"{v:.3f}" for v in (lo[0] + i * s[0], lo[0] + (i + 1) * s[0], lo[1] + j * s[1], lo[1] + (j + 1) * s[1])), c, max(0, 3 - c), 5 - c])
-write("combined_thin_cells", ["factor", "i", "j", "x/intensity from", "to", "y/kelvin from", "to", "episodes", "needed for 3", "needed for 5"], rows)
+write("combined_thin_cells", ["factor", "i", "j", "x/intensity from", "x/intensity to", "y/kelvin from", "y/kelvin to", "episodes", "needed for 3", "needed for 5"], rows)
 
 c = D["combined"]
 joint = {tuple(a) + tuple(b) for a, b in zip(cells(c["blue_cup"], BOX["blue_cup"], K), cells(c["rect_light"], BOX["rect_light"], K)) if a[0] >= 0}
@@ -179,16 +217,17 @@ for a, b in (("baseline", "position"), ("lighting", "combined")):
     x, y = ({tuple(v) for v in D[n]["rect_light"]} for n in (a, b))
     print(f"light settings shared by {a} and {b}: {len(x & y)} of 50")
 
+rng = np.random.default_rng(1)  # own seed, so that changes above do not move this estimate
 rows = []  # how many full-range top-up episodes until every cell of the combined set has >= 5
 for extra in (0, 10, 20, 30, 40, 50):
     hit = 0
-    for _ in range(4000):
+    for _ in range(10_000):
         s = sample_eval(extra) if extra else None
         g = {k: G["combined"][k] + (grid(s[k], BOX[k]) if extra else 0) for k in BOX}
         g["blue_cup"][2, 2] += 3
         g["pink_cup"][1, 0] += 3
         hit += all((v >= 5).all() for v in g.values())
-    rows.append([extra, f"{100 * hit / 4000:.0f}"])
+    rows.append([extra, f"{100 * hit / 10_000:.0f}"])
 write("topup_probability", ["full-range episodes after batches A and B", "chance that every cell has >= 5 (%)"], rows)
 
 # ---- figures ----

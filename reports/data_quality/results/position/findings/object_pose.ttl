@@ -44,7 +44,7 @@
     cp:ofSpec <http://taica.course/cp/data/franka_cup_stacking_v2_position/spec/object_pose> ;
     cp:onDataset <http://taica.course/cp/data/franka_cup_stacking_v2_position> ;
     cp:passed false ;
-    cp:verifiedAt "2026-12-25T14:52:49+00:00"^^xsd:dateTime .
+    cp:verifiedAt "2026-12-25T15:53:07+00:00"^^xsd:dateTime .
 
 <http://taica.course/cp/data/franka_cup_stacking_v2_position/spec/object_pose/blue_cup_grid/cell/8> cp:episodeCount "2"^^xsd:nonNegativeInteger .
 

@@ -13,5 +13,5 @@
     cp:ofSpec <http://taica.course/cp/data/franka_cup_stacking_v2_language/spec/object_property> ;
     cp:onDataset <http://taica.course/cp/data/franka_cup_stacking_v2_language> ;
     cp:passed true ;
-    cp:verifiedAt "2026-12-25T14:52:52+00:00"^^xsd:dateTime .
+    cp:verifiedAt "2026-12-25T15:53:10+00:00"^^xsd:dateTime .
 

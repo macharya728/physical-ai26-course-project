@@ -11,7 +11,7 @@
     cp:ofSpec <http://taica.course/cp/data/franka_cup_stacking_v2_position/spec/object_property> ;
     cp:onDataset <http://taica.course/cp/data/franka_cup_stacking_v2_position> ;
     cp:passed false ;
-    cp:verifiedAt "2026-12-25T14:52:52+00:00"^^xsd:dateTime .
+    cp:verifiedAt "2026-12-25T15:53:10+00:00"^^xsd:dateTime .
 
 <http://taica.course/cp/data/franka_cup_stacking_v2_position/spec/object_property/blue_cup_by_color> cp:episodeCount "1"^^xsd:nonNegativeInteger .
 

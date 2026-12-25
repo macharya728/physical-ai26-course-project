@@ -104,5 +104,5 @@
     cp:ofSpec <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/image_augmentation> ;
     cp:onDataset <http://taica.course/cp/data/franka_cup_stacking_v2_combined> ;
     cp:passed true ;
-    cp:verifiedAt "2026-12-25T14:52:50+00:00"^^xsd:dateTime .
+    cp:verifiedAt "2026-12-25T15:53:08+00:00"^^xsd:dateTime .
 

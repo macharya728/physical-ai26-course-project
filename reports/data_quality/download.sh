@@ -4,11 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 while read -r name sha; do
   repo="Remy0903/franka_cup_stacking_v2_$name"; out="datasets/$repo"
-  curl -sSf "https://huggingface.co/api/datasets/$repo/revision/$sha" |
+  curl --retry 5 --retry-all-errors -sSf "https://huggingface.co/api/datasets/$repo/revision/$sha" |
     python3 -c 'import json,sys; [print(s["rfilename"]) for s in json.load(sys.stdin)["siblings"]]' |
     grep -E '^(meta|data)/' | while read -r f; do
       mkdir -p "$out/$(dirname "$f")"
-      curl -sSfL "https://huggingface.co/datasets/$repo/resolve/$sha/$f" -o "$out/$f"
+      curl --retry 5 --retry-all-errors -sSfL "https://huggingface.co/datasets/$repo/resolve/$sha/$f" -o "$out/$f.part"
+      # Keep an identical file untouched: a new timestamp alone makes the tool treat the store as outdated.
+      if cmp -s "$out/$f.part" "$out/$f"; then rm "$out/$f.part"; else mv "$out/$f.part" "$out/$f"; fi
     done
   echo "ok $repo @ $sha"
 done <<'R'

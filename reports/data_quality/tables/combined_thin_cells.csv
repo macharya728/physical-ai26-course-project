@@ -1,4 +1,4 @@
-factor,i,j,x/intensity from,to,y/kelvin from,to,episodes,needed for 3,needed for 5
+factor,i,j,x/intensity from,x/intensity to,y/kelvin from,y/kelvin to,episodes,needed for 3,needed for 5
 blue_cup,0,0,8.800,8.867,6.380,6.447,4,0,1
 blue_cup,1,0,8.867,8.933,6.380,6.447,3,0,2
 blue_cup,2,0,8.933,9.000,6.380,6.447,4,0,1
