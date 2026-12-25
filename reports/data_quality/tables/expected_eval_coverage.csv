@@ -1,0 +1,6 @@
+dataset,pose %,lighting %,wording %,all axes %
+baseline,3.7,11.1,50.1,0.2
+position,82.1,11.1,50.1,4.5
+lighting,3.7,100.0,50.1,1.8
+language,3.7,11.1,100.0,0.4
+combined,82.1,100.0,100.0,82.1

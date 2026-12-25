@@ -1,0 +1,17 @@
+@prefix cp: <http://taica.course/cp/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_property/blue_cup_by_color> cp:episodeCount "23"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_property/blue_cup_by_name> cp:episodeCount "27"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_property/pink_cup_by_color> cp:episodeCount "23"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_property/pink_cup_by_name> cp:episodeCount "27"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_property/verification> a cp:Verification ;
+    cp:ofSpec <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_property> ;
+    cp:onDataset <http://taica.course/cp/data/franka_cup_stacking_v2_combined> ;
+    cp:passed true ;
+    cp:verifiedAt "2026-12-25T14:52:51+00:00"^^xsd:dateTime .
+

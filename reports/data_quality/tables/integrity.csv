@@ -1,0 +1,6 @@
+dataset,format,fps,counts match metadata,frames contiguous,no missing/non-finite,colors constant,last frame is success,blue cup slide mm (frame 0-40),pink cup slide mm
+baseline,v3.0,60,True,True,True,True,50/50,3.7,1.1
+position,v3.0,60,True,True,True,True,50/50,3.6,1.1
+lighting,v3.0,60,True,True,True,True,50/50,3.7,1.1
+language,v3.0,60,True,True,True,True,50/50,3.7,1.1
+combined,v3.0,60,True,True,True,True,50/50,3.6,1.1

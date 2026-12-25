@@ -1,0 +1,94 @@
+@prefix cp: <http://taica.course/cp/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/0> cp:episodeCount "4"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/1> cp:episodeCount "3"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/2> cp:episodeCount "4"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/3> cp:episodeCount "3"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/4> cp:episodeCount "11"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/5> cp:episodeCount "6"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/6> cp:episodeCount "7"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/7> cp:episodeCount "6"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/0> cp:episodeCount "3"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/1> cp:episodeCount "3"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/2> cp:episodeCount "6"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/4> cp:episodeCount "7"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/5> cp:episodeCount "5"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/6> cp:episodeCount "6"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/7> cp:episodeCount "10"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/8> cp:episodeCount "7"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification> a cp:Verification ;
+    cp:hasFinding <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/0>,
+        <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/1>,
+        <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/2>,
+        <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/3>,
+        <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/4>,
+        <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/5>,
+        <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/6> ;
+    cp:ofSpec <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose> ;
+    cp:onDataset <http://taica.course/cp/data/franka_cup_stacking_v2_combined> ;
+    cp:passed false ;
+    cp:verifiedAt "2026-12-25T14:52:48+00:00"^^xsd:dateTime .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/8> cp:episodeCount "2"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/3> cp:episodeCount "2"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/0> a cp:Finding ;
+    cp:focusNode <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/blue_cup_grid/cell/8> ;
+    cp:message "'blue_cup' cell (i=2, j=2) x=[8.933333, 9] y=[6.513333, 6.58] has 2 episode(s); needs at least 3" ;
+    cp:severity "Violation" ;
+    cp:verifier "object_pose" .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/1> a cp:Finding ;
+    cp:focusNode <http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/pink_cup_grid/cell/3> ;
+    cp:message "'pink_cup' cell (i=0, j=1) x=[9, 9.066667] y=[6.446667, 6.513333] has 2 episode(s); needs at least 3" ;
+    cp:severity "Violation" ;
+    cp:verifier "object_pose" .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/2> a cp:Finding ;
+    cp:focusNode <http://taica.course/cp/data/franka_cup_stacking_v2_combined> ;
+    cp:message "Episode 17: initial position of 'blue_cup' at (9.00347, 6.463305) is outside the required area; it does not count toward coverage" ;
+    cp:severity "Warning" ;
+    cp:verifier "object_pose" .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/3> a cp:Finding ;
+    cp:focusNode <http://taica.course/cp/data/franka_cup_stacking_v2_combined> ;
+    cp:message "Episode 24: initial position of 'blue_cup' at (9.001153, 6.542973) is outside the required area; it does not count toward coverage" ;
+    cp:severity "Warning" ;
+    cp:verifier "object_pose" .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/4> a cp:Finding ;
+    cp:focusNode <http://taica.course/cp/data/franka_cup_stacking_v2_combined> ;
+    cp:message "Episode 25: initial position of 'pink_cup' at (9.20008, 6.403398) is outside the required area; it does not count toward coverage" ;
+    cp:severity "Warning" ;
+    cp:verifier "object_pose" .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/5> a cp:Finding ;
+    cp:focusNode <http://taica.course/cp/data/franka_cup_stacking_v2_combined> ;
+    cp:message "Episode 42: initial position of 'blue_cup' at (8.815042, 6.580118) is outside the required area; it does not count toward coverage" ;
+    cp:severity "Warning" ;
+    cp:verifier "object_pose" .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_combined/spec/object_pose/verification/finding/6> a cp:Finding ;
+    cp:focusNode <http://taica.course/cp/data/franka_cup_stacking_v2_combined> ;
+    cp:message "Episode 45: initial position of 'blue_cup' at (8.85821, 6.580559) is outside the required area; it does not count toward coverage" ;
+    cp:severity "Warning" ;
+    cp:verifier "object_pose" .
+
