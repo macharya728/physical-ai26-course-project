@@ -1,0 +1,11 @@
+a,b,actions+states,blue start,pink start,lighting,wording
+baseline,position,differs,differs,differs,differs,same
+baseline,lighting,same,same,same,differs,same
+baseline,language,same,same,same,same,differs
+baseline,combined,differs,differs,differs,differs,differs
+position,lighting,differs,differs,differs,differs,same
+position,language,differs,differs,differs,differs,differs
+position,combined,same,same,same,differs,differs
+lighting,language,same,same,same,differs,differs
+lighting,combined,differs,differs,differs,differs,differs
+language,combined,differs,differs,differs,differs,differs

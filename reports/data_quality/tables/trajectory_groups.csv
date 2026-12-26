@@ -1,0 +1,5 @@
+pool,episodes,distinct trajectories
+baseline,50,50
+baseline + lighting + language,150,50
+position + combined,100,50
+baseline + position + lighting + language + combined,250,100

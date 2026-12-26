@@ -1,0 +1,2 @@
+Wrote stores/franka_cup_stacking_v2_position/dataset.ttl: 50 episode(s), objects blue_cup, pink_cup
+Next: verify --store stores/franka_cup_stacking_v2_position --spec <your spec>.ttl (one --spec per axis; copies of specs/<task>/*.ttl, filled in)

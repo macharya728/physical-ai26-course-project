@@ -1,0 +1,51 @@
+Store   : stores/franka_cup_stacking_v2_combined
+Spec    : object_pose  (/home/noah/physical-ai26-course-project/my_specs/cup_stacking/object_pose.ttl)
+Episodes: 50
+
+[blue_cup] x=8.800..9.000  y=6.380..6.580  covered 8/9 cells (>= 3 each)
+
+[pink_cup] x=9.000..9.200  y=6.380..6.580  covered 8/9 cells (>= 3 each)
+
+VIOLATION 'blue_cup' cell (i=2, j=2) x=[8.933333, 9] y=[6.513333, 6.58] has 2 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/8]
+VIOLATION 'pink_cup' cell (i=0, j=1) x=[9, 9.066667] y=[6.446667, 6.513333] has 2 episode(s); needs at least 3  [spec/object_pose/pink_cup_grid/cell/3]
+WARNING   Episode 17: initial position of 'blue_cup' at (9.00347, 6.463305) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_combined]
+WARNING   Episode 24: initial position of 'blue_cup' at (9.001153, 6.542973) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_combined]
+WARNING   Episode 25: initial position of 'pink_cup' at (9.20008, 6.403398) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_combined]
+WARNING   Episode 42: initial position of 'blue_cup' at (8.815042, 6.580118) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_combined]
+WARNING   Episode 45: initial position of 'blue_cup' at (8.85821, 6.580559) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_combined]
+
+RESULT: coverage spec NOT met
+
+================================================================================
+
+Store   : stores/franka_cup_stacking_v2_combined
+Spec    : image_augmentation  (/home/noah/physical-ai26-course-project/my_specs/cup_stacking/image_augmentation.ttl)
+Episodes: 50
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K  covered 9/9 cells (>= 3 each)
+
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/franka_cup_stacking_v2_combined
+Spec    : object_property  (/home/noah/physical-ai26-course-project/my_specs/cup_stacking/object_property.ttl)
+Episodes: 50
+
+[blue_cup] 2/2 references seen (episodes >= needed); color (0.255, 0.412, 0.882)
+  "blue cup" (name)               27 / 10  
+  "blue object" (color)           23 / 10  
+
+[pink_cup] 2/2 references seen (episodes >= needed); color (1, 0.078, 0.576)
+  "pink cup" (name)               27 / 10  
+  "pink object" (color)           23 / 10  
+
+
+RESULT: coverage spec met
+
+Findings written to stores/franka_cup_stacking_v2_combined/findings/
+Figures written to stores/franka_cup_stacking_v2_combined/figures/ (3):
+  stores/franka_cup_stacking_v2_combined/figures/object_pose__blue_cup.png
+  stores/franka_cup_stacking_v2_combined/figures/object_pose__pink_cup.png
+  stores/franka_cup_stacking_v2_combined/figures/image_augmentation__rect_light.png

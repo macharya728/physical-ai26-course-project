@@ -1,0 +1,11 @@
+dataset,camera,brightness min,brightness max,red/blue min,red/blue max,mean pixel difference to paired set,paired set
+baseline,front,122.1,126.1,1.16,1.19,,
+baseline,wrist,101.5,103.3,1.56,1.58,,
+position,front,122.0,126.3,1.16,1.19,,
+position,wrist,101.5,103.3,1.56,1.58,,
+lighting,front,111.7,132.4,1.15,1.43,5.79,baseline
+lighting,wrist,100.5,104.1,1.55,1.63,1.49,baseline
+language,front,122.1,127.3,1.16,1.19,0.79,baseline
+language,wrist,101.5,103.3,1.56,1.58,1.05,baseline
+combined,front,111.7,132.3,1.14,1.43,5.76,position
+combined,wrist,100.3,104.0,1.55,1.63,1.48,position

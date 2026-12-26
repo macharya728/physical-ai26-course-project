@@ -1,0 +1,31 @@
+@prefix cp: <http://taica.course/cp/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/blue_cup_by_name> cp:episodeCount "49"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/pink_cup_by_name> cp:episodeCount "49"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/verification> a cp:Verification ;
+    cp:hasFinding <http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/verification/finding/0>,
+        <http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/verification/finding/1> ;
+    cp:ofSpec <http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property> ;
+    cp:onDataset <http://taica.course/cp/data/franka_cup_stacking_v2_lighting> ;
+    cp:passed false ;
+    cp:verifiedAt "2026-12-25T15:53:10+00:00"^^xsd:dateTime .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/blue_cup_by_color> cp:episodeCount "1"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/pink_cup_by_color> cp:episodeCount "1"^^xsd:nonNegativeInteger .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/verification/finding/0> a cp:Finding ;
+    cp:focusNode <http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/blue_cup_by_color> ;
+    cp:message "'blue_cup' reference \"blue object\" (color) is used by 1 episode(s); needs at least 10" ;
+    cp:severity "Violation" ;
+    cp:verifier "object_property" .
+
+<http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/verification/finding/1> a cp:Finding ;
+    cp:focusNode <http://taica.course/cp/data/franka_cup_stacking_v2_lighting/spec/object_property/pink_cup_by_color> ;
+    cp:message "'pink_cup' reference \"pink object\" (color) is used by 1 episode(s); needs at least 10" ;
+    cp:severity "Violation" ;
+    cp:verifier "object_property" .
+

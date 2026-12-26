@@ -1,0 +1,66 @@
+Store   : stores/franka_cup_stacking_v2_language
+Spec    : object_pose  (/home/noah/physical-ai26-course-project/my_specs/cup_stacking/object_pose.ttl)
+Episodes: 50
+
+[blue_cup] x=8.800..9.000  y=6.380..6.580  covered 3/9 cells (>= 3 each)
+
+[pink_cup] x=9.000..9.200  y=6.380..6.580  covered 1/9 cells (>= 3 each)
+
+VIOLATION 'blue_cup' cell (i=0, j=0) x=[8.8, 8.866667] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/0]
+VIOLATION 'blue_cup' cell (i=0, j=1) x=[8.8, 8.866667] y=[6.446667, 6.513333] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/3]
+VIOLATION 'blue_cup' cell (i=0, j=2) x=[8.8, 8.866667] y=[6.513333, 6.58] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/6]
+VIOLATION 'blue_cup' cell (i=1, j=0) x=[8.866667, 8.933333] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/1]
+VIOLATION 'blue_cup' cell (i=1, j=1) x=[8.866667, 8.933333] y=[6.446667, 6.513333] has 2 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/4]
+VIOLATION 'blue_cup' cell (i=2, j=0) x=[8.933333, 9] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/2]
+VIOLATION 'pink_cup' cell (i=0, j=0) x=[9, 9.066667] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/pink_cup_grid/cell/0]
+VIOLATION 'pink_cup' cell (i=0, j=1) x=[9, 9.066667] y=[6.446667, 6.513333] has 0 episode(s); needs at least 3  [spec/object_pose/pink_cup_grid/cell/3]
+VIOLATION 'pink_cup' cell (i=0, j=2) x=[9, 9.066667] y=[6.513333, 6.58] has 0 episode(s); needs at least 3  [spec/object_pose/pink_cup_grid/cell/6]
+VIOLATION 'pink_cup' cell (i=1, j=0) x=[9.066667, 9.133333] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/pink_cup_grid/cell/1]
+          ... and 4 more VIOLATION lines (all of them are in findings/*.ttl in the store)
+WARNING   Episode 18: initial position of 'blue_cup' at (9.004091, 6.513586) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_language]
+WARNING   Episode 25: initial position of 'blue_cup' at (9.002933, 6.55342) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_language]
+WARNING   Episode 9: initial position of 'blue_cup' at (9.00423, 6.497937) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_language]
+
+RESULT: coverage spec NOT met
+
+================================================================================
+
+Store   : stores/franka_cup_stacking_v2_language
+Spec    : image_augmentation  (/home/noah/physical-ai26-course-project/my_specs/cup_stacking/image_augmentation.ttl)
+Episodes: 50
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K  covered 1/9 cells (>= 3 each)
+
+VIOLATION 'rect_light' cell (i=0, j=0) intensity=[2500, 4333.33] temperature=[3000, 4166.67] K has 0 episode(s); needs at least 3  [spec/image_augmentation/rect_light_requirement/cell/0]
+VIOLATION 'rect_light' cell (i=1, j=0) intensity=[4333.33, 6166.67] temperature=[3000, 4166.67] K has 0 episode(s); needs at least 3  [spec/image_augmentation/rect_light_requirement/cell/1]
+VIOLATION 'rect_light' cell (i=2, j=0) intensity=[6166.67, 8000] temperature=[3000, 4166.67] K has 0 episode(s); needs at least 3  [spec/image_augmentation/rect_light_requirement/cell/2]
+VIOLATION 'rect_light' cell (i=0, j=1) intensity=[2500, 4333.33] temperature=[4166.67, 5333.33] K has 0 episode(s); needs at least 3  [spec/image_augmentation/rect_light_requirement/cell/3]
+VIOLATION 'rect_light' cell (i=1, j=1) intensity=[4333.33, 6166.67] temperature=[4166.67, 5333.33] K has 2 episode(s); needs at least 3  [spec/image_augmentation/rect_light_requirement/cell/4]
+VIOLATION 'rect_light' cell (i=2, j=1) intensity=[6166.67, 8000] temperature=[4166.67, 5333.33] K has 0 episode(s); needs at least 3  [spec/image_augmentation/rect_light_requirement/cell/5]
+VIOLATION 'rect_light' cell (i=0, j=2) intensity=[2500, 4333.33] temperature=[5333.33, 6500] K has 0 episode(s); needs at least 3  [spec/image_augmentation/rect_light_requirement/cell/6]
+VIOLATION 'rect_light' cell (i=2, j=2) intensity=[6166.67, 8000] temperature=[5333.33, 6500] K has 0 episode(s); needs at least 3  [spec/image_augmentation/rect_light_requirement/cell/8]
+
+RESULT: coverage spec NOT met
+
+================================================================================
+
+Store   : stores/franka_cup_stacking_v2_language
+Spec    : object_property  (/home/noah/physical-ai26-course-project/my_specs/cup_stacking/object_property.ttl)
+Episodes: 50
+
+[blue_cup] 2/2 references seen (episodes >= needed); color (0.255, 0.412, 0.882)
+  "blue cup" (name)               28 / 10  
+  "blue object" (color)           22 / 10  
+
+[pink_cup] 2/2 references seen (episodes >= needed); color (1, 0.078, 0.576)
+  "pink cup" (name)               28 / 10  
+  "pink object" (color)           22 / 10  
+
+
+RESULT: coverage spec met
+
+Findings written to stores/franka_cup_stacking_v2_language/findings/
+Figures written to stores/franka_cup_stacking_v2_language/figures/ (3):
+  stores/franka_cup_stacking_v2_language/figures/object_pose__blue_cup.png
+  stores/franka_cup_stacking_v2_language/figures/object_pose__pink_cup.png
+  stores/franka_cup_stacking_v2_language/figures/image_augmentation__rect_light.png

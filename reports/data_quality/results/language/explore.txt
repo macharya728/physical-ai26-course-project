@@ -1,0 +1,22 @@
+Store   : stores/franka_cup_stacking_v2_language
+Dataset : /home/noah/physical-ai26-course-project/datasets/Remy0903/franka_cup_stacking_v2_language  (ingested 2026-12-25T15:53:01+00:00)
+          50 episode(s); objects blue_cup, pink_cup
+          lights rect_light; object colors blue_cup, pink_cup
+          task: HCIS-CupStacking-SingleArm-v0
+          task text: pick up the blue cup and place it on the pink cup.
+          task text: pick up the blue object and place it on the pink object.
+          robot: franka_panda
+          fps: 60
+
+Specs
+  image_augmentation: /home/noah/physical-ai26-course-project/my_specs/cup_stacking/image_augmentation.ttl; axes image_augmentation_axis (cp:ImageAugmentationAxis); 1 requirement(s)
+    verified 2026-12-25T15:53:09+00:00: NOT passed; 8 Violation
+  object_pose: /home/noah/physical-ai26-course-project/my_specs/cup_stacking/object_pose.ttl; axes object_pose_axis (cp:ObjectPoseAxis); 2 requirement(s)
+    verified 2026-12-25T15:53:08+00:00: NOT passed; 14 Violation, 3 Warning
+  object_property: /home/noah/physical-ai26-course-project/my_specs/cup_stacking/object_property.ttl; axes object_property_axis (cp:ObjectPropertyAxis); 2 requirement(s)
+    verified 2026-12-25T15:53:10+00:00: passed; no findings
+
+Comparisons
+  (none; run compare --rollout-log ...)
+
+Query it: query --store stores/franka_cup_stacking_v2_language --query-text 'SELECT ...'  (examples in queries/)

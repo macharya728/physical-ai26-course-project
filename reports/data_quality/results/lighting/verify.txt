@@ -1,0 +1,60 @@
+Store   : stores/franka_cup_stacking_v2_lighting
+Spec    : object_pose  (/home/noah/physical-ai26-course-project/my_specs/cup_stacking/object_pose.ttl)
+Episodes: 50
+
+[blue_cup] x=8.800..9.000  y=6.380..6.580  covered 3/9 cells (>= 3 each)
+
+[pink_cup] x=9.000..9.200  y=6.380..6.580  covered 1/9 cells (>= 3 each)
+
+VIOLATION 'blue_cup' cell (i=0, j=0) x=[8.8, 8.866667] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/0]
+VIOLATION 'blue_cup' cell (i=0, j=1) x=[8.8, 8.866667] y=[6.446667, 6.513333] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/3]
+VIOLATION 'blue_cup' cell (i=0, j=2) x=[8.8, 8.866667] y=[6.513333, 6.58] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/6]
+VIOLATION 'blue_cup' cell (i=1, j=0) x=[8.866667, 8.933333] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/1]
+VIOLATION 'blue_cup' cell (i=1, j=1) x=[8.866667, 8.933333] y=[6.446667, 6.513333] has 2 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/4]
+VIOLATION 'blue_cup' cell (i=2, j=0) x=[8.933333, 9] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/blue_cup_grid/cell/2]
+VIOLATION 'pink_cup' cell (i=0, j=0) x=[9, 9.066667] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/pink_cup_grid/cell/0]
+VIOLATION 'pink_cup' cell (i=0, j=1) x=[9, 9.066667] y=[6.446667, 6.513333] has 0 episode(s); needs at least 3  [spec/object_pose/pink_cup_grid/cell/3]
+VIOLATION 'pink_cup' cell (i=0, j=2) x=[9, 9.066667] y=[6.513333, 6.58] has 0 episode(s); needs at least 3  [spec/object_pose/pink_cup_grid/cell/6]
+VIOLATION 'pink_cup' cell (i=1, j=0) x=[9.066667, 9.133333] y=[6.38, 6.446667] has 0 episode(s); needs at least 3  [spec/object_pose/pink_cup_grid/cell/1]
+          ... and 4 more VIOLATION lines (all of them are in findings/*.ttl in the store)
+WARNING   Episode 18: initial position of 'blue_cup' at (9.004091, 6.513586) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_lighting]
+WARNING   Episode 25: initial position of 'blue_cup' at (9.002933, 6.55342) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_lighting]
+WARNING   Episode 9: initial position of 'blue_cup' at (9.00423, 6.497937) is outside the required area; it does not count toward coverage  [franka_cup_stacking_v2_lighting]
+
+RESULT: coverage spec NOT met
+
+================================================================================
+
+Store   : stores/franka_cup_stacking_v2_lighting
+Spec    : image_augmentation  (/home/noah/physical-ai26-course-project/my_specs/cup_stacking/image_augmentation.ttl)
+Episodes: 50
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K  covered 9/9 cells (>= 3 each)
+
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/franka_cup_stacking_v2_lighting
+Spec    : object_property  (/home/noah/physical-ai26-course-project/my_specs/cup_stacking/object_property.ttl)
+Episodes: 50
+
+[blue_cup] 1/2 references seen (episodes >= needed); color (0.255, 0.412, 0.882)
+  "blue cup" (name)               49 / 10  
+  "blue object" (color)            1 / 10    unseen
+
+[pink_cup] 1/2 references seen (episodes >= needed); color (1, 0.078, 0.576)
+  "pink cup" (name)               49 / 10  
+  "pink object" (color)            1 / 10    unseen
+
+VIOLATION 'blue_cup' reference "blue object" (color) is used by 1 episode(s); needs at least 10  [spec/object_property/blue_cup_by_color]
+VIOLATION 'pink_cup' reference "pink object" (color) is used by 1 episode(s); needs at least 10  [spec/object_property/pink_cup_by_color]
+
+RESULT: coverage spec NOT met
+
+Findings written to stores/franka_cup_stacking_v2_lighting/findings/
+Figures written to stores/franka_cup_stacking_v2_lighting/figures/ (3):
+  stores/franka_cup_stacking_v2_lighting/figures/object_pose__blue_cup.png
+  stores/franka_cup_stacking_v2_lighting/figures/object_pose__pink_cup.png
+  stores/franka_cup_stacking_v2_lighting/figures/image_augmentation__rect_light.png

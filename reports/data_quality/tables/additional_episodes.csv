@@ -1,0 +1,6 @@
+dataset,blue_cup,pink_cup,lighting,wording,lower bound (one episode can serve every factor)
+baseline,16,24,22,9,24
+position,1,1,22,9,22
+lighting,16,24,0,9,24
+language,16,24,22,0,24
+combined,1,1,0,0,1
