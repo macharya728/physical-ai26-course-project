@@ -60,8 +60,8 @@ Limits: the evaluation varies all three factors at once, over the same ranges as
 | `combined` | 13/50 (26%) | 24/50 (48%) [log](rollouts/smolvla-combined-h25.jsonl) |
 | `position` | 3/50 (6%) | 17/50 (34%) [log](rollouts/smolvla-position-h25.jsonl) |
 | `language` | 2/50 (4%) | 1/50 (2%) [log](rollouts/smolvla-language-h25.jsonl) |
-| `lighting` | 0/50 (0%) | pending |
-| `baseline` | 0/50 (0%) | pending |
+| `lighting` | 0/50 (0%) | 0/50 (0%) [log](rollouts/smolvla-lighting-h25.jsonl) |
+| `baseline` | 0/50 (0%) | 0/50 (0%) [log](rollouts/smolvla-baseline-h25.jsonl) |
 
 At 25 actions per inference, cup-v3 succeeded in all 26 episodes that `combined` failed and lost none.
 
