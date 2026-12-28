@@ -73,7 +73,8 @@ from isaaclab.managers import DatasetExportMode, TerminationTermCfg
 from isaaclab_tasks.utils import parse_env_cfg
 from leisaac.enhance.managers import EnhanceDatasetExportMode, StreamingRecorderManager
 
-from simulator.datagen.collection_variants import VARIANTS, apply_variant
+from simulator.utils.stacking_diagnostics import StackingTracker
+from simulator.datagen.collection_variants import VARIANTS, apply_variant, state_machine_options
 from simulator.datagen.state_machine.cup_stacking import CupStackingStateMachine
 from simulator.datagen.state_machine.cutlery_arrangement import CutleryArrangementStateMachine
 from simulator.datagen.state_machine.toy_blocks_collection import ToyBlocksCollectionStateMachine
@@ -315,7 +316,7 @@ def main():
         env.initialize()
 
     # one-time state machine setup (e.g. FK calibration)
-    sm = SMClass()
+    sm = SMClass(**state_machine_options(args_cli.variant, env_cfg.seed))
     sm.setup(env)
     env.reset()
     sm.reset()
@@ -338,6 +339,7 @@ def main():
 
     start_record_state = False
     interrupted = False
+    tracker = None  # says where a failed cup-stacking attempt went wrong
 
     def signal_handler(signum, frame):
         """Handle SIGINT (Ctrl+C) signal."""
@@ -368,13 +370,16 @@ def main():
                         current_recorded_demo_count,
                         start_record_state,
                     )
-                    for success in successes:
+                    for env_id, success in enumerate(successes):
+                        if tracker is not None and not success:
+                            print(f"[Data Usage] failed attempt: {tracker.result(env_id, success)}")
                         if success:
                             print(f"\033[92m[Data Usage]{cnt}/{len(episodes)} success.\033[0m")
                             success_ID.append(cnt)
                         else:
                             print(f"\033[91m[Data Usage]{cnt}/{len(episodes)} fail.\033[0m")
                         cnt += 1
+                    tracker = None
                     if should_break:
                         break
                 else:
@@ -385,6 +390,14 @@ def main():
 
                     sm.pre_step(env)
                     actions = sm.get_action(env)
+                    if hasattr(sm, "disturb"):
+                        # Pushes are executed but not recorded: the dataset keeps the state machine's own action.
+                        env.recorded_actions = actions.clone()
+                        actions = sm.disturb(env, actions)
+                    if tracker is None and StackingTracker.supports(env):
+                        tracker = StackingTracker(env)
+                    if tracker is not None:
+                        tracker.update(actions, torch.zeros(env.num_envs, dtype=torch.bool))
                     env.step(actions)
                     sm.advance()
 

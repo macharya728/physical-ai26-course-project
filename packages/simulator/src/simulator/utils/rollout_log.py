@@ -29,6 +29,9 @@ reads which reference form it used).
 Poses), ``lighting`` (axis Image Augmentations). A further factor logs its value
 under its own key.
 
+``diagnostics`` (cup stacking only) says how far the episode got, see
+``stacking_diagnostics.py``; the comparison ignores it.
+
 Read back by ``data_verification.rollout_log``; keep ``ROLLOUT_LOG_VERSION`` and
 the ``*_FACTOR`` names in sync with it.
 """
@@ -57,10 +60,19 @@ class RolloutLogWriter:
         self._file = self.path.open("w")
         self._write({"type": "header", "version": ROLLOUT_LOG_VERSION, **header})
 
-    def write_episode(self, episode: int, status: str, factors: dict[str, dict], instruction: str | None = None) -> None:
+    def write_episode(
+        self,
+        episode: int,
+        status: str,
+        factors: dict[str, dict],
+        instruction: str | None = None,
+        diagnostics: dict | None = None,
+    ) -> None:
         record = {"type": "episode", "episode": episode, "status": status, "factors": factors}
         if instruction is not None:
             record["instruction"] = instruction
+        if diagnostics is not None:
+            record["diagnostics"] = diagnostics
         self._write(record)
 
     def flush(self) -> None:

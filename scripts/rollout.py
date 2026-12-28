@@ -194,6 +194,7 @@ import simulator.tasks  # noqa: F401
 from simulator.tasks.external import resolve_task
 from simulator import FRANKA_JOINT_NAMES
 from simulator.utils.rollout_log import RolloutLogWriter, asset_pose, file_sha256, start_factors
+from simulator.utils.stacking_diagnostics import StackingTracker
 
 
 def setup_dual_viewports():
@@ -731,6 +732,8 @@ def main():
         # first ``batch`` envs are counted.  Mark the remainder inactive so a
         # slow/failed extra env cannot keep the round alive or affect results.
         done_mask[batch:] = True
+        with torch.inference_mode():
+            tracker = StackingTracker(env) if StackingTracker.supports(env) else None
 
         while simulation_app.is_running():
             with torch.inference_mode():
@@ -742,6 +745,8 @@ def main():
                     obs_dict["policy"], language_instruction
                 )
                 actions = policy.get_action(policy_obs_dict).to(env.device)
+                if tracker is not None:
+                    tracker.update(actions, done_mask)
                 obs_dict, _, reset_terminated, reset_time_outs, _ = env.step(actions)
 
                 newly_done = (reset_terminated | reset_time_outs) & ~done_mask
@@ -756,7 +761,10 @@ def main():
         for e in range(batch):
             status = "succeeded" if success_mask[e] else "failed" if done_mask[e] else "aborted"
             instruction = language_instruction[e] if isinstance(language_instruction, list) else language_instruction
-            rollout_log.write_episode(episodes_done + e, status, round_factors[e], instruction)
+            diagnostics = tracker.result(e, status == "succeeded") if tracker is not None else None
+            rollout_log.write_episode(episodes_done + e, status, round_factors[e], instruction, diagnostics)
+            if diagnostics is not None:
+                print(f"[Evaluation] episode {episodes_done + e}: {_json.dumps(diagnostics)}")
         rollout_log.flush()
 
         round_success = int(success_mask[:batch].sum().item())

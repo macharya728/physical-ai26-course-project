@@ -87,9 +87,28 @@ Change `--variant`, `--seed` and the two output names for another dataset. Witho
 
 | File | Content |
 |---|---|
-| [`collection_variants.py`](../packages/simulator/src/simulator/datagen/collection_variants.py) | The five variants and the wide ranges |
+| [`collection_variants.py`](../packages/simulator/src/simulator/datagen/collection_variants.py) | The variants and their ranges |
 | [`cup_stacking_env_cfg.py`](../packages/simulator/src/simulator/tasks/cup_stacking/cup_stacking_env_cfg.py) | The scene and the default ranges (unchanged) |
 | [`cup_stacking.py`](../packages/simulator/src/simulator/datagen/state_machine/cup_stacking.py) | The scripted motion and the save check |
 | [`generate.py`](../scripts/datagen/generate.py) | The recording program |
 
 All recorder options are described in [`docs/data_collection.md`](../docs/data_collection.md).
+
+## 6. Second round: cup-v3
+
+400 new episodes, not mixed with the 250 above. Every episode varies both cup positions, the lighting and the instruction (50% / 50%).
+
+| Variant | Saved / attempted | Frames | Seed | Content |
+|---|---|---|---|---|
+| `v3_core` | 240 / 246 | 164,961 | 2000 | both cups within ±13 cm |
+| `v3_far` | 80 / 81 | 56,434 | 12000 | blue cup only on the side far from the arm (y offset +4.5 to +13 cm) |
+| `v3_recovery` | 80 / 82 | 55,359 | 22000 | as `v3_core`, with a random arm start pose (±0.05 rad per joint) and sideways pushes |
+
+- Light intensity 2000–9000, color temperature 2700–7000 K.
+- Pushes are executed but not recorded: the dataset keeps the state machine's own action, which leads back to the right path.
+- The gripper's rotation is fixed, because the cups are round.
+- The arm lifts the cup higher before moving sideways, lowers it slowly over the last 3 cm, and almost stops before it opens the gripper.
+- Each dataset fell a few episodes short in its first run and was filled up with `--resume` and the seed plus 1000.
+- The three parts were merged with `lerobot_edit_dataset` (`--operation.type merge`): episodes 0–239 core, 240–319 far, 320–399 recovery.
+
+Record a part with the command of section 4 and, for example, `--variant v3_core --num_demos 240 --seed 2000`.

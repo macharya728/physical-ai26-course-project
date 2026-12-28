@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import random
 
 import torch
 from isaaclab.utils.math import (
@@ -45,9 +46,26 @@ _LIFT_Z_OFFSET = 0.25
 _RELEASE_Z_OFFSET = 0.09  # height of the blue cup above the pink cup when it is let go
 _REACHED_TOLERANCE = 0.008  # a phase in _EARLY_EXIT_PHASES ends once the hand is this close (m) to its target
 _EARLY_EXIT_PHASES = (1, 4, 5)
+# With ``careful``: phase 3 ends once the cup has risen this far (m), after at most this many steps.
+_CAREFUL_LIFT_HEIGHT = 0.155
+_CAREFUL_LIFT_STEPS = 150
+# With ``careful``: the resting height of the stacked cup, so that it is not pressed down, and the distance to
+# the target at which phase 5 ends. Over the last _CAREFUL_SLOW_ZONE metres the commanded step is limited, because a
+# cup that lands at full speed can be thrown off sideways.
+_CAREFUL_RELEASE_Z_OFFSET = 0.093
+_CAREFUL_REACHED_TOLERANCE = 0.003
+_CAREFUL_LOWER_STEPS = 140
+_CAREFUL_SLOW_ZONE = 0.03
+_CAREFUL_SLOW_DELTA = 0.006
 _GRIPPER_DOWN_ROLL_W = math.pi
 _GRIPPER_DOWN_PITCH_W = 0.0
 _GRIPPER_DOWN_YAW_OFFSET_RANGE = (-0.15, 0.15)
+
+# Pushes (``push_seed``): the executed command gets an extra sideways hand motion for a few steps while the arm
+# travels. They end early enough in phase 0 for the arm to be back on course before it goes down to the cup.
+_PUSH_PHASES = {0: (1.0, (40, 110)), 4: (0.5, (5, 40))}  # phase: (probability, range of the first step)
+_PUSH_STEPS = (10, 20)
+_PUSH_DELTA = (0.010, 0.025)  # m, added to the commanded hand motion of every step of a push
 
 # Same check as eval/cup_stacking_eval.py, so that every saved demonstration would count in a rollout.
 _SUCCESS_XY_TOLERANCE = 0.02
@@ -113,7 +131,27 @@ class CupStackingStateMachine(StateMachineBase):
 
     MAX_STEPS: int = 800
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        yaw_offset_range: tuple[float, float] = _GRIPPER_DOWN_YAW_OFFSET_RANGE,
+        careful: bool = False,
+        push_seed: int | None = None,
+    ) -> None:
+        """
+        Args:
+            yaw_offset_range: Range of the gripper's random rotation about the vertical axis, per episode.
+            careful: Lift the cup clear of the pink cup before moving sideways, bring the held cup, not the hand,
+                over the pink cup, let go only when the hand has almost stopped, and retreat straight up.
+                Otherwise a cup far from the arm, which rises more slowly, can hit the pink cup on the way, and
+                the hand is still moving down when it lets go and drags the cup sideways.
+            push_seed: Seed of random sideways pushes (``disturb``); ``None`` for none.
+        """
+        self._yaw_offset_range = yaw_offset_range
+        self._careful = careful
+        self._push_rng = None if push_seed is None else random.Random(f"{push_seed}:push")
+        self._pushes: list[dict[int, tuple[int, int, float, float]]] = []
+        self._rest_yaw_w: torch.Tensor | None = None
+        self._blue_start_z: torch.Tensor | None = None
         self._step_count: int = 0
         self._episode_done: bool = False
         self._ee_body_idx: int = -1
@@ -139,9 +177,9 @@ class CupStackingStateMachine(StateMachineBase):
             160,  # Phase 0: Move above the blue cup
             140,  # Phase 1: Approach down to the blue cup
             20,  # Phase 2: Close gripper to grasp
-            100,  # Phase 3: Lift blue cup upward
+            _CAREFUL_LIFT_STEPS if careful else 100,  # Phase 3: Lift blue cup upward
             200,  # Phase 4: Move blue cup above the pink cup
-            70,  # Phase 5: Lower the blue cup onto the pink cup
+            _CAREFUL_LOWER_STEPS if careful else 70,  # Phase 5: Lower the blue cup onto the pink cup
             25,  # Phase 6: Open the gripper with the hand held still
             80,  # Phase 7: Move up and away
         ]
@@ -183,6 +221,7 @@ class CupStackingStateMachine(StateMachineBase):
         env.sim.step(render=False)
         env.scene.update(dt=env.physics_dt)
         self._rest_ee_pos_w = self._ee_pos_w(robot).clone()
+        self._rest_yaw_w = self._current_hand_heading_yaw_w(robot).clone()
 
     def success_mask(self, env) -> torch.Tensor:
         """(num_envs,) bool: which envs have the blue cup centered over and above the pink cup."""
@@ -212,6 +251,7 @@ class CupStackingStateMachine(StateMachineBase):
         if step == 0:
             if self._event == 0:
                 self._initial_ee_pos_w = self._ee_pos_w(robot).clone()
+                self._blue_start_z = blue_cup_pos_w[:, 2].clone()
 
         target_quat_w = self._gripper_down_quat_w(robot, num_envs, device, robot.data.root_quat_w.dtype)
         if self._event == 0:
@@ -223,7 +263,9 @@ class CupStackingStateMachine(StateMachineBase):
         elif self._event == 3:
             target_pos_w, gripper_cmd = self._phase_lift_blue(blue_cup_pos_w, num_envs, device)
         elif self._event == 4:
-            target_pos_w, gripper_cmd = self._phase_move_above_pink(pink_cup_pos_w, num_envs, device)
+            target_pos_w, gripper_cmd = self._phase_move_above_pink(
+                robot, blue_cup_pos_w, pink_cup_pos_w, num_envs, device
+            )
         elif self._event == 5:
             target_pos_w, gripper_cmd = self._phase_lower_to_release(
                 robot, blue_cup_pos_w, pink_cup_pos_w, num_envs, device
@@ -234,9 +276,51 @@ class CupStackingStateMachine(StateMachineBase):
             target_pos_w, gripper_cmd = self._phase_lift_away(pink_cup_pos_w, num_envs, device)
 
         distance = torch.linalg.norm(target_pos_w - self._ee_pos_w(robot), dim=-1)
-        self._target_reached = bool((distance < _REACHED_TOLERANCE).all().item())
+        tolerance = _CAREFUL_REACHED_TOLERANCE if self._careful and self._event == 5 else _REACHED_TOLERANCE
+        reached = distance < tolerance
+        if self._careful and self._event == 3:
+            reached = blue_cup_pos_w[:, 2] - self._blue_start_z >= _CAREFUL_LIFT_HEIGHT
+        self._target_reached = bool(reached.all().item())
 
         return self._joint_position_franka_action(env, target_pos_w, target_quat_w, gripper_cmd)
+
+    def disturb(self, env, actions: torch.Tensor) -> torch.Tensor:
+        """The actions to execute: ``actions`` plus this episode's pushes.
+
+        ``actions`` stays the right answer to the state the arm is in, so that is what has to be recorded.
+        """
+        if self._push_rng is None:
+            return actions
+        if not self._pushes:
+            self._pushes = [self._sample_pushes() for _ in range(env.num_envs)]
+        push = torch.zeros(env.num_envs, 6, device=actions.device, dtype=actions.dtype)
+        for env_id, pushes in enumerate(self._pushes):
+            start, steps, dx, dy = pushes.get(self._event, (0, 0, 0.0, 0.0))
+            if start <= self._step_count < start + steps:
+                push[env_id, 0], push[env_id, 1] = dx, dy
+        if not push.any():
+            return actions
+        executed = actions.clone()
+        executed[:, :7] += self._compute_delta_joint_pos(push, self._ee_jacobian_root(env.scene["robot"]))
+        executed[:, :7] = self._clamp_arm_joint_pos(env.scene["robot"], executed[:, :7])
+        return executed
+
+    def _sample_pushes(self) -> dict[int, tuple[int, int, float, float]]:
+        """One episode's pushes: phase -> (first step, number of steps, dx, dy)."""
+        rng = self._push_rng
+        pushes = {}
+        for phase, (probability, first_step) in _PUSH_PHASES.items():
+            draw, start, steps = rng.random(), rng.randint(*first_step), rng.randint(*_PUSH_STEPS)
+            angle, size = rng.uniform(0.0, 2.0 * math.pi), rng.uniform(*_PUSH_DELTA)
+            if draw < probability:
+                pushes[phase] = (start, steps, size * math.cos(angle), size * math.sin(angle))
+        return pushes
+
+    def _above_pink_xy(self, robot, blue_cup_pos_w, pink_cup_pos_w) -> torch.Tensor:
+        """Where the hand has to be (x, y) for the blue cup, or without ``careful`` the hand, to be over the pink cup."""
+        if not self._careful:
+            return pink_cup_pos_w[:, :2]
+        return pink_cup_pos_w[:, :2] + self._ee_pos_w(robot)[:, :2] - blue_cup_pos_w[:, :2]
 
     def _phase_move_above_target(self, blue_cup_pos_w, num_envs, device):
         target_pos_w = blue_cup_pos_w.clone()
@@ -261,8 +345,9 @@ class CupStackingStateMachine(StateMachineBase):
         target_pos_w[:, 2] += _LIFT_Z_OFFSET
         return target_pos_w, _constant_gripper(num_envs, device, _GRIPPER_CLOSE)
 
-    def _phase_move_above_pink(self, pink_cup_pos_w, num_envs, device):
+    def _phase_move_above_pink(self, robot, blue_cup_pos_w, pink_cup_pos_w, num_envs, device):
         target_pos_w = pink_cup_pos_w.clone()
+        target_pos_w[:, :2] = self._above_pink_xy(robot, blue_cup_pos_w, pink_cup_pos_w)
         target_pos_w[:, 2] += _LIFT_Z_OFFSET
         #target_pos_w[:, 1] += 0.01 # +y 1cm
         return target_pos_w, _constant_gripper(num_envs, device, _GRIPPER_CLOSE)
@@ -270,7 +355,12 @@ class CupStackingStateMachine(StateMachineBase):
     def _phase_lower_to_release(self, robot, blue_cup_pos_w, pink_cup_pos_w, num_envs, device):
         # Lower by the distance the held cup still has to go, so that it lands without being pressed down.
         target_pos_w = pink_cup_pos_w.clone()
-        cup_drop = pink_cup_pos_w[:, 2] + _RELEASE_Z_OFFSET - blue_cup_pos_w[:, 2]
+        target_pos_w[:, :2] = self._above_pink_xy(robot, blue_cup_pos_w, pink_cup_pos_w)
+        release_z_offset = _CAREFUL_RELEASE_Z_OFFSET if self._careful else _RELEASE_Z_OFFSET
+        cup_drop = pink_cup_pos_w[:, 2] + release_z_offset - blue_cup_pos_w[:, 2]
+        if self._careful:
+            slow = cup_drop > -_CAREFUL_SLOW_ZONE
+            cup_drop = torch.where(slow, cup_drop.clamp(min=-_CAREFUL_SLOW_DELTA), cup_drop)
         target_pos_w[:, 2] = self._ee_pos_w(robot)[:, 2] + cup_drop
         return target_pos_w, _constant_gripper(num_envs, device, _GRIPPER_CLOSE)
 
@@ -281,6 +371,8 @@ class CupStackingStateMachine(StateMachineBase):
 
     def _phase_lift_away(self, pink_cup_pos_w, num_envs, device):
         target_pos_w = pink_cup_pos_w.clone()
+        if self._careful:
+            target_pos_w[:, :2] = self._release_pos_w[:, :2]
         target_pos_w[:, 2] += _LIFT_Z_OFFSET
         return target_pos_w, _constant_gripper(num_envs, device, _GRIPPER_OPEN)
 
@@ -290,7 +382,7 @@ class CupStackingStateMachine(StateMachineBase):
             return
 
         self._step_count += 1
-        early_exit = self._target_reached and self._event in _EARLY_EXIT_PHASES
+        early_exit = self._target_reached and (self._event in _EARLY_EXIT_PHASES or (self._careful and self._event == 3))
         if self._step_count < self._events_dt[self._event] and not early_exit:
             return
 
@@ -306,6 +398,7 @@ class CupStackingStateMachine(StateMachineBase):
         self._event = 0
         self._target_reached = False
         self._release_pos_w = None
+        self._pushes = []
         self._initial_ee_pos_w = None
         self._home_start_pos = None
         self._blue_lift_target_w = None
@@ -392,10 +485,10 @@ class CupStackingStateMachine(StateMachineBase):
         self, robot, num_envs: int, device: torch.device, dtype: torch.dtype
     ) -> torch.Tensor:
         if self._gripper_down_yaw_w is None or self._gripper_down_yaw_w.shape[0] != num_envs:
-            base_yaw = self._current_hand_heading_yaw_w(robot).to(device=device, dtype=dtype)
+            # The heading of the rest pose: a random start pose must not turn the grasp.
+            base_yaw = self._rest_yaw_w.to(device=device, dtype=dtype)
             self._gripper_down_yaw_offset_w = torch.empty(num_envs, device=device, dtype=dtype).uniform_(
-                _GRIPPER_DOWN_YAW_OFFSET_RANGE[0],
-                _GRIPPER_DOWN_YAW_OFFSET_RANGE[1],
+                *self._yaw_offset_range
             )
             self._gripper_down_yaw_w = (base_yaw + self._gripper_down_yaw_offset_w).clone()
 

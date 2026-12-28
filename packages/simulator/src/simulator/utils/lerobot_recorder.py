@@ -159,6 +159,9 @@ def _make_recorder_manager_class():
                 frame = env.cfg.build_lerobot_frame(self._episodes[env_id], self._dataset_cfg)
                 # Values read from the scene and the episode's own task text, so the frame builder needs no env.
                 frame.update(scene_frame(env, self._light_names, self._color_names, env_id))
+                recorded_actions = getattr(env, "recorded_actions", None)
+                if recorded_actions is not None:  # differs from the executed action while the arm is pushed
+                    frame["action"] = recorded_actions[env_id].cpu().numpy()
                 if hasattr(env.cfg, "task_text"):
                     frame["task"] = env.cfg.task_text(env, env_id)
                 self._buffers.add_frame(env_id, frame)
